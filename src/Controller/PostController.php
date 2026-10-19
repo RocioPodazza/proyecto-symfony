@@ -29,6 +29,19 @@ final class PostController extends AbstractController
         ]);
     }
     
+    /*
+    #[Route('/post/insert', name: 'insert_post')]
+    public function insertPost() {
+        $post = new Post();
+        $user = $this->en->getRepository(User::class)->find(1);
+        $post->setTitle("Primer post insertado")
+            ->setDescription("Este es el primer post insertado desde Symfony y no la base de datos")
+            ->setCreationDate(new \DateTime())
+            ->setUrl("url.ejemplo")
+            ->set
+    }
+    */
+    
     //Agrego un usuario
     #[Route('/test/user', name: 'app_test_user')]
     public function createTestUser(
