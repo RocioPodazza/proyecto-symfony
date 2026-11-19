@@ -3,11 +3,14 @@
 namespace App\Controller;
 use App\Entity\User;
 use App\Entity\Post;
+use App\Form\PostType;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\Id;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class PostController extends AbstractController
@@ -18,30 +21,31 @@ final class PostController extends AbstractController
         $this->en = $en;
     }
 
-    #[Route('/post/{id}', name: 'app_post')]
-    public function index($id): Response
+    //Busco por id
+    #[Route('/', name: 'app_post')]
+    public function index(Request $request): Response
     {
-        $post = $this->en->getRepository(Post::class)->find($id);
-        $custom_post = $this->en->getRepository(Post::class)->findPost($id);
+        $post = new Post();
+        //tendria que ir find all posts pero funciona mal, ver postrepository y el index.html de post - video y minuto 13
+        $posts = $this->en->getRepository(Post::class)->findAllPosts();
+
+        $form = $this->createForm(PostType::class, $post);
+        $form->handleRequest($request);
+        if ( $form->isSubmitted() && $form->isValid()) {
+            $url = str_replace(" ", "-", $form->get('title')->getData());
+            $post->setUrl($url);
+            $user = $this->en->getRepository(User::class)->find(1);
+            $post->setUser($user);
+            $this->en->persist($post);
+            $this->en->flush();
+            return $this->redirectToRoute('app_post');
+        }
         return $this->render('post/index.html.twig', [
-            'post' => $post,
-            'custom_post' => $custom_post
+            'form' => $form->createView(),
+            'posts' => $posts
         ]);
     }
-    
-    /*
-    #[Route('/post/insert', name: 'insert_post')]
-    public function insertPost() {
-        $post = new Post();
-        $user = $this->en->getRepository(User::class)->find(1);
-        $post->setTitle("Primer post insertado")
-            ->setDescription("Este es el primer post insertado desde Symfony y no la base de datos")
-            ->setCreationDate(new \DateTime())
-            ->setUrl("url.ejemplo")
-            ->set
-    }
-    */
-    
+
     //Agrego un usuario
     #[Route('/test/user', name: 'app_test_user')]
     public function createTestUser(

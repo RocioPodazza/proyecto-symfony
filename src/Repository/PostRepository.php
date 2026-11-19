@@ -15,16 +15,11 @@ class PostRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Post::class);
     }
-    // No se puede hacer App:Post, ya no lo admite y te dice que no esta definido 
-    // Se puede poner getSingleResult() y en vez de mostrar un array compuesto de resultados te muestra solo el primero
-    public function findPost($id) {
-        return $this->getEntityManager()
-            ->createQuery(
-                'SELECT post.id, post.title, post.type
-                FROM App\Entity\Post post
-                WHERE post.id = :id'
-            )->setParameter('id', $id)
-            ->getResult();
+
+    public function findAllPosts() {
+        return $this->getEntityManager()->createQuery(
+            'SELECT post.id, post.title, post.description, post.file, post.creation_date, post.url, user.id AS user_id, user.email AS user_username
+            FROM App\Entity\post post JOIN post.user user ORDER BY post.id DESC')->getResult();
     }
             
 //    /**

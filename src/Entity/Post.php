@@ -11,6 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: PostRepository::class)]
 class Post
 {
+    const TYPES = ['💻Programacion' => '💻Programacion', '🤣Humor' => '🤣Humor', '🗣️Aporte' => '🗣️Aporte', '🤔Debate' => '🤔Debate', '🎨Arte' => '🎨Arte', '🧪Ciencia' => '🧪Ciencia', '🎵Musica' => '🎵Musica'];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -44,8 +46,14 @@ class Post
     #[ORM\OneToMany(targetEntity: Interaction::class, mappedBy: 'post', orphanRemoval: true)]
     private Collection $interactions;
 
-    public function __construct()
+    public function __construct($title = null, $type = null, $description = null, $file = null, $url = null)
     {
+        $this->title = $title;
+        $this->type = $type;
+        $this->description = $description;
+        $this->$file = $file;
+        $this->creation_date = new \DateTime();
+        $this->url = $url;
         $this->interactions = new ArrayCollection();
     }
 
