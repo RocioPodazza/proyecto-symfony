@@ -49,7 +49,7 @@ final class PostController extends AbstractController
 
                 $post->setFile($newFilename);
             }
-            
+
             $post->setUrl($url);
             $user = $this->en->getRepository(User::class)->find(1);
             $post->setUser($user);
@@ -87,5 +87,11 @@ final class PostController extends AbstractController
         $entityManager->flush();
 
         return new Response('¡Usuario insertado con éxito! Ve a DBeaver y refresca la tabla.');
+    }
+
+    #[Route('/post/details/{id}', name: 'postDetails')]
+    public function postDetails(Post $post)
+    {
+        return $this->render('post/post-details.html.twig', ['post' => $post]);
     }
 }
