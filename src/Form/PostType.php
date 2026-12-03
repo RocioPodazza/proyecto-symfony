@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Post;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -17,7 +18,7 @@ class PostType extends AbstractType
             ->add('title')
             ->add('type', ChoiceType::class, ['choices' => Post::TYPES])
             ->add('description')
-            ->add('file')
+            ->add('file', FileType::class, [  'label' => 'photo', 'required' => false])
             ->add('creation_date')
             ->add('submit', SubmitType::class)
         ;

@@ -8,10 +8,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\Id;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 final class PostController extends AbstractController
 {
@@ -23,7 +25,7 @@ final class PostController extends AbstractController
 
     //Busco por id
     #[Route('/', name: 'app_post')]
-    public function index(Request $request): Response
+    public function index(Request $request, SluggerInterface $slugger): Response
     {
         $post = new Post();
         //tendria que ir find all posts pero funciona mal, ver postrepository y el index.html de post - video y minuto 13
@@ -32,7 +34,22 @@ final class PostController extends AbstractController
         $form = $this->createForm(PostType::class, $post);
         $form->handleRequest($request);
         if ( $form->isSubmitted() && $form->isValid()) {
+            $file = $form->get('file')->getData();
             $url = str_replace(" ", "-", $form->get('title')->getData());
+
+            if ($file) {
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $safeFilename = $slugger->slug($originalFilename);
+                $newFilename = $safeFilename.'-'.uniqid().'.'.$file->guessExtension();
+                try {
+                    $file->move($this->getParameter('files_directory'), $newFilename);
+                } catch (FileException $e) {
+                    throw new \Exception('Ups.. ¡Hubo un problema con tu archivo!');
+                }
+
+                $post->setFile($newFilename);
+            }
+            
             $post->setUrl($url);
             $user = $this->en->getRepository(User::class)->find(1);
             $post->setUser($user);
