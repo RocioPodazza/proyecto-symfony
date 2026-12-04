@@ -23,17 +23,21 @@ final class PostController extends AbstractController
         $this->en = $en;
     }
 
-    //Busco por id
     #[Route('/', name: 'app_post')]
     public function index(Request $request, SluggerInterface $slugger): Response
     {
         $post = new Post();
-        //tendria que ir find all posts pero funciona mal, ver postrepository y el index.html de post - video y minuto 13
         $posts = $this->en->getRepository(Post::class)->findAllPosts();
 
         $form = $this->createForm(PostType::class, $post);
         $form->handleRequest($request);
-        if ( $form->isSubmitted() && $form->isValid()) {
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Protección extra: solo permite guardar si hay sesión iniciada
+            if (!$this->getUser()) {
+                return $this->redirectToRoute('login');
+            }
+
             $file = $form->get('file')->getData();
             $url = str_replace(" ", "-", $form->get('title')->getData());
 
@@ -49,14 +53,17 @@ final class PostController extends AbstractController
 
                 $post->setFile($newFilename);
             }
-
+            
+            $post->setCreationDate(new \DateTime());
+            $post->setUser($this->getUser());
             $post->setUrl($url);
-            $user = $this->en->getRepository(User::class)->find(1);
-            $post->setUser($user);
+
             $this->en->persist($post);
             $this->en->flush();
+
             return $this->redirectToRoute('app_post');
         }
+
         return $this->render('post/index.html.twig', [
             'form' => $form->createView(),
             'posts' => $posts

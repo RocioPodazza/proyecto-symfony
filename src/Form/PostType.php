@@ -19,7 +19,6 @@ class PostType extends AbstractType
             ->add('type', ChoiceType::class, ['choices' => Post::TYPES])
             ->add('description')
             ->add('file', FileType::class, [  'label' => 'photo', 'required' => false])
-            ->add('creation_date')
             ->add('submit', SubmitType::class)
         ;
     }
