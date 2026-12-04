@@ -1,29 +1,134 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello PostController!{% endblock %}
+{% block title %}Inicio - MiForo{% endblock %}
 
 {% block body %}
-    {{ parent() }}
-    {{ form(form) }}
-    {{ dump(posts) }}
-    <table>
-        <thead>
-        <tr>
-            <td>ID</td>
-            <td>Título</td>
-            <td>Descripción</td>
-            <td>Fecha de creación</td>
-        </tr>
-        </thead>
-        <tbody>
+<div class="foro-contenedor">
+
+    {# Caja celeste superior: Formulario para publicar - usuarios logueados #}
+    <div class="caja-publicar">
+        {% if app.user %}
+            <h3 class="caja-publicar-titulo">Publica algo nuevo!</h3>
+            <p class="caja-publicar-subtitulo"></p>
+
+            {{ form_start(form, {'attr': {'class': 'formulario-nuevo-post'}}) }}
+
+                {# Título #}
+                <div class="auth-campo">
+                    <label for="{{ form.title.vars.id }}">Título de la publicación</label>
+                    {{ form_widget(form.title, {'attr': {'placeholder': 'Ej: ¿Cómo empiezo con Symfony?'}}) }}
+                    <div class="auth-campo-error">{{ form_errors(form.title) }}</div>
+                </div>
+
+                {# Categoría #}
+                <div class="auth-campo">
+                    <label for="{{ form.type.vars.id }}">Categoría</label>
+                    {{ form_widget(form.type) }}
+                    <div class="auth-campo-error">{{ form_errors(form.type) }}</div>
+                </div>
+                
+                {# Descripción #}
+                <div class="auth-campo">
+                    <label for="{{ form.description.vars.id }}">Contenido</label>
+                    {{ form_widget(form.description, {'attr': {'placeholder': 'Escribí acá lo que quieras contar...'}}) }}
+                    <div class="auth-campo-error">{{ form_errors(form.description) }}</div>
+                </div>
+
+                {# Fila inferior: Botón "Subí una foto" a la izquierda + Botón "Publicar" a la derecha #}
+                <div class="form-post-acciones">
+                    {% if form.file is defined %}
+                        <div class="btn-subir-foto-wrapper">
+                            <label for="{{ form.file.vars.id }}" class="btn-subir-foto">
+                                Subí una foto
+                            </label>
+
+                            {# Acá aparece el nombre de la foto seleccionada #}
+                            <span id="nombre-archivo" class="nombre-archivo-seleccionado"></span>
+
+                            {{ form_widget(form.file, {
+                                'attr': {
+                                    'class': 'input-file-oculto',
+                                    'onchange': 'mostrarNombreFoto(this)'
+                                }
+                            }) }}
+                            <div class="auth-campo-error">{{ form_errors(form.file) }}</div>
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn-auth">Publicar</button>
+                </div>
+
+                {{ form_widget(form._token) }}
+            {{ form_end(form, {'render_rest': false}) }}
+
+        {% else %}
+            <a href="{{ path('login') }}" class="btn-publicar-banner">
+                Iniciá sesión para publicar algo nuevo!
+            </a>
+        {% endif %}
+    </div>
+
+
+
+    {# Listado de tarjetas de publicaciones #}
+    <div class="lista-posts">
         {% for post in posts %}
-            <tr>
-                <td><a href="{{ path('postDetails', {id:post.id})}}">Ver</a></td>
-                <td>{{ post.title }}</td>
-                <td>{{ post.description }}</td>
-                <td>{{ post.creation_date |date }}</td>
-            </tr>
+            <article class="post-card">
+                <div class="post-info">
+                    
+                    {# Fila superior: Título + Categoría (usando post.type directamente) #}
+                    <div class="post-header">
+                        <h2 class="post-titulo">
+                            <a href="{{ path('postDetails', {id: post.id}) }}">
+                                {{ post.title }}
+                            </a>
+                        </h2>
+
+                        {% if post.type %}
+                            <span class="post-categoria">{{ post.type }}</span>
+                        {% endif %}
+                    </div>
+
+                    {# Fecha y autor #}
+                    <p class="post-fecha">
+                        Publicado por <strong>{{ post.user_username }}</strong> el {{ post.creation_date ? post.creation_date|date('d/m/Y') : '' }}
+                    </p>
+
+
+                    {# Descripción recortada para mantener prolija la tarjeta #}
+                    <p class="post-extracto">
+                        {{ post.description|slice(0, 220) }}{% if post.description|length > 220 %}...{% endif %}
+                    </p>
+                </div>
+
+                {# Cuadro de foto a la derecha: si el post tiene archivo/foto #}
+                {% if post.file is defined and post.file %}
+                    <div class="post-imagen">
+                        <img src="{{ asset('uploads/files/' ~ post.file) }}" alt="{{ post.title }}">
+                    </div>
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="sin-posts">Todavía no hay publicaciones. ¡Sé el primero en compartir algo!</p>
         {% endfor %}
-        </tbody>
-    </table>
+    </div>
+
+</div>
+
+<script>
+    function mostrarNombreFoto(input) {
+        const spanNombre = document.getElementById('nombre-archivo');
+        if (input.files && input.files[0]) {
+            let nombre = input.files[0].name;
+            if (nombre.length > 25) {
+                nombre = nombre.substring(0, 22) + '...';
+            }
+            spanNombre.textContent = nombre;
+        } else {
+            spanNombre.textContent = '';
+        }
+    }
+</script>
+
 {% endblock %}
+

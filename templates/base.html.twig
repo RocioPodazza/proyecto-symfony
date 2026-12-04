@@ -1,22 +1,63 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Mi Foro{% endblock %}</title>
+        
         {% block stylesheets %}
-            <link rel="stylesheet" href="{{asset('css/boostrap.min.css')}}">
-            <link rel="stylesheet" href="{{asset('css/main.css')}}">
+            <link rel="stylesheet" href="{{ asset('css/main.css') }}">
         {% endblock %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
-        
     </head>
+
     <body>
-        {% block body %}
-            Hola mundo, desde la base.
+        {% block header %}
+        <header class="navbar-foro">
+            <div class="navbar-contenedor">
+                
+                {# Izquierda: Logo + Título MiForo #}
+                <a href="{{ path('app_post') }}" class="navbar-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="white" class="bi bi-chat-square-text-fill" viewBox="0 0 16 16">
+                        <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.5a1 1 0 0 0-.8.4l-1.9 2.533a1 1 0 0 1-1.6 0L5.3 12.4a1 1 0 0 0-.8-.4H2a2 2 0 0 1-2-2zm3.5 1a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm0 2.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm0 2.5a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1z"/>
+                    </svg>
+                    <span>MiForo</span>
+                </a>
+
+                {# Derecha: Buscador + Botones de Sesión #}
+                <div class="navbar-acciones">
+                    
+                    {# Buscador con línea blanca inferior #}
+                    <form action="{{ path('app_post') }}" method="get" class="navbar-buscador">
+                        <input type="text" name="q" placeholder="Buscar en el foro..." aria-label="Buscar">
+                        <button type="submit" aria-label="Buscar">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                    </form>
+
+                    {# Botones dinamicos según sesión de Symfony #}
+                    {% if app.user %}
+                        <span class="navbar-usuario"> {{ app.user.userIdentifier }}</span>
+                        <a href="{{ path('logout') }}" class="btn-foro">Salir</a>
+                    {% else %}
+                        <a href="{{ path('login') }}" class="btn-foro">Iniciar Sesión</a>
+                        <a href="{{ path('userRegistration') }}" class="btn-foro">Registrarse</a>
+                    {% endif %}
+
+                </div>
+            </div>
+        </header>
         {% endblock %}
+
+        <main>
+            {% block body %}{% endblock %}
+        </main>
+
     </body>
 </html>

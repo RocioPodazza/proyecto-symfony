@@ -1,7 +1,44 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello UserController!{% endblock %}
+{% block title %}Registrarse - MiForo{% endblock %}
+
+{# Oculta la barra azul superior igual que en el login #}
+{% block header %}{% endblock %}
 
 {% block body %}
-    {{ form(registration_form) }}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        
+        <h1 class="auth-titulo">Crear cuenta</h1>
+        <p class="auth-subtitulo">Completá tus datos para sumarte al foro</p>
+
+        {{ form_start(registration_form, {'attr': {'class': 'auth-form'}}) }}
+
+            {% for field in registration_form %}
+                 
+                {% if field.vars.name != '_token' and 'submit' not in field.vars.block_prefixes %}
+                    <div class="auth-campo">
+                        {{ form_label(field) }}
+                        {{ form_widget(field) }}
+                        <div class="auth-campo-error">
+                            {{ form_errors(field) }}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="auth-boton-contenedor">
+                <button type="submit" class="btn-auth">Registrarse</button>
+            </div>
+
+        {{ form_widget(registration_form._token) }}
+        {{ form_end(registration_form, {'render_rest': false}) }}
+
+
+        <p class="auth-pie">
+            ¿Ya tenés cuenta? <a href="{{ path('login') }}">Iniciá sesión acá</a><br><br>
+        </p>
+
+    </div>
+</div>
 {% endblock %}
