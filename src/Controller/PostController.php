@@ -4,6 +4,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Entity\Post;
 use App\Form\PostType;
+use App\Repository\PostRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\Id;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -24,10 +25,17 @@ final class PostController extends AbstractController
     }
 
     #[Route('/', name: 'app_post')]
-    public function index(Request $request, SluggerInterface $slugger): Response
+    public function index(Request $request, SluggerInterface $slugger, PostRepository $repository): Response
     {
         $post = new Post();
-        $posts = $this->en->getRepository(Post::class)->findAllPosts();
+
+        $busqueda = trim($request->query->get('q', ''));
+        if ($busqueda !== '') {
+            $posts = $repository->findByTitle($busqueda);
+        } else {
+            $posts = $repository->findAllPosts();
+        }
+
 
         $form = $this->createForm(PostType::class, $post);
         $form->handleRequest($request);
@@ -100,5 +108,28 @@ final class PostController extends AbstractController
     public function postDetails(Post $post)
     {
         return $this->render('post/post-details.html.twig', ['post' => $post]);
+    }
+
+    #[Route('/post/buscar', name: 'post_buscar', methods: ['GET'])]
+    public function buscar(Request $request, PostRepository $postRepository): JsonResponse
+    {
+        $texto = trim($request->query->get('q', ''));
+
+        if (strlen($texto) < 2) {
+            return $this->json([]);
+        }
+
+        $posts = $postRepository->findByTitle($texto);
+
+        $resultados = [];
+        foreach ($posts as $post) {
+            $resultados[] = [
+                'id' => $post['id'],
+                'title' => $post['title'],
+                'url' => $this->generateUrl('postDetails', ['id' => $post['id']]),
+            ];
+        }
+
+        return $this->json($resultados);
     }
 }

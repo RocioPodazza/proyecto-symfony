@@ -16,7 +16,7 @@
                 {# Título #}
                 <div class="auth-campo">
                     <label for="{{ form.title.vars.id }}">Título de la publicación</label>
-                    {{ form_widget(form.title, {'attr': {'placeholder': 'Ej: ¿Cómo empiezo con Symfony?'}}) }}
+                    {{ form_widget(form.title, {'attr': {'placeholder': 'Ej: ¿Cómo uso Symfony?'}}) }}
                     <div class="auth-campo-error">{{ form_errors(form.title) }}</div>
                 </div>
 
@@ -72,6 +72,16 @@
 
     {# Listado de tarjetas de publicaciones #}
     <div class="lista-posts">
+        {% set busqueda = app.request.query.get('q') %}
+        {% if busqueda %}
+            <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+                <p>Resultados para: <strong>"{{ busqueda }}"</strong> ({{ posts|length }})</p>
+                <a href="{{ path('app_post') }}" class="btn-foro" style="background-color: var(--color-primario); font-size: 14px; height: 32px;">
+                    ← Volver
+                </a>
+            </div>
+        {% endif %}
+
         {% for post in posts %}
             <article class="post-card">
                 <div class="post-info">

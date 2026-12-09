@@ -49,6 +49,7 @@ main {
 /* =========================================
    3. BARRA DE NAVEGACIÓN (HEADER)
    ========================================= */
+/* MiForo */
 .navbar-foro {
     background-color: var(--color-primario);
     height: 70px;
@@ -85,7 +86,9 @@ main {
     gap: 16px;
 }
 
+/* Buscador */
 .navbar-buscador {
+    position: relative;
     display: flex;
     align-items: center;
     border-bottom: 1.5px solid white;
@@ -116,6 +119,51 @@ main {
     align-items: center;
 }
 
+.lista-sugerencias {
+    position: absolute;
+    top: calc(100% + 12px); /* Lo ubica justo debajo de la línea blanca */
+    left: 0;
+    width: 100%;
+    list-style: none;
+    background-color: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.lista-sugerencias:empty {
+    display: none;
+}
+
+.lista-sugerencias li a {
+    display: block;
+    padding: 10px 14px;
+    color: var(--color-texto);
+    font-size: 14px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-borde);
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.lista-sugerencias li:last-child a {
+    border-bottom: none;
+}
+
+.lista-sugerencias li a:hover {
+    background-color: var(--color-celeste);
+    color: var(--color-primario-hover);
+    font-weight: 500;
+}
+
+.sin-resultados {
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--color-texto-suave);
+}
+
+/* Nombre usuario */
 .navbar-usuario {
     color: white;
     font-size: 16px;
@@ -144,7 +192,7 @@ main {
 }
 
 /* =========================================
-   4. COMPONENTES REUTILIZABLES (TARJETAS, INPUTS Y BOTONES)
+   4. COMPONENTES (TARJETAS, INPUTS Y BOTONES)
    ========================================= */
 /* Base del contenedor del foro y las tarjetas de login/registro */
 .foro-contenedor,
@@ -203,7 +251,7 @@ main {
 }
 
 /* =========================================
-   5. LISTADO DE PUBLICACIONES (HOME)
+   5. LISTADO DE PUBLICACIONES 
    ========================================= */
 .foro-contenedor {
     max-width: 780px;
@@ -476,7 +524,7 @@ main {
     display: none !important;
 }
 
-/* Botón visual "Subí una foto" limpio y compacto */
+/* Botón "Subí una foto" */
 .btn-subir-foto-wrapper {
     display: flex;
     align-items: center;
@@ -488,7 +536,7 @@ main {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    width: auto; /* Evita que se estire a lo ancho */
+    width: auto; 
     height: 39px;
     padding: 0 18px;
     margin: 0;

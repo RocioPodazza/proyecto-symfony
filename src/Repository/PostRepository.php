@@ -21,6 +21,18 @@ class PostRepository extends ServiceEntityRepository
             'SELECT post.type, post.id, post.title, post.description, post.file, post.creation_date, post.url, user.id AS user_id, user.email AS user_username
             FROM App\Entity\post post JOIN post.user user ORDER BY post.id DESC')->getResult();
     }
+
+    public function findByTitle(string $busqueda): array
+    {
+        return $this->createQueryBuilder('post')
+            ->select('post.type, post.id, post.title, post.description, post.file, post.creation_date, post.url, user.id AS user_id, user.email AS user_username')
+            ->join('post.user', 'user')
+            ->where('LOWER(post.title) LIKE LOWER(:busqueda)')
+            ->setParameter('busqueda', '%' . $busqueda . '%')
+            ->orderBy('post.creation_date', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
             
 //    /**
 //     * @return Post[] Returns an array of Post objects
