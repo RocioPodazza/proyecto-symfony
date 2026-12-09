@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\TipoInteraccion;
 use App\Repository\InteractionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -14,11 +15,14 @@ class Interaction
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?bool $user_favorite = null;
+    #[ORM\Column(enumType: TipoInteraccion::class)]
+    private ?TipoInteraccion $type = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment = null;
+
+    #[ORM\Column]
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'interactions')]
     #[ORM\JoinColumn(nullable: false)]
@@ -28,19 +32,24 @@ class Interaction
     #[ORM\JoinColumn(nullable: false)]
     private ?Post $post = null;
 
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function isUserFavorite(): ?bool
+    public function getType(): ?TipoInteraccion
     {
-        return $this->user_favorite;
+        return $this->type;
     }
 
-    public function setUserFavorite(?bool $user_favorite): static
+    public function setType(TipoInteraccion $type): static
     {
-        $this->user_favorite = $user_favorite;
+        $this->type = $type;
 
         return $this;
     }
@@ -53,6 +62,18 @@ class Interaction
     public function setComment(?string $comment): static
     {
         $this->comment = $comment;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    {
+        $this->createdAt = $createdAt;
 
         return $this;
     }

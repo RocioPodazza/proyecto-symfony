@@ -207,7 +207,9 @@ main {
 .formulario-nuevo-post input[type="text"],
 .formulario-nuevo-post textarea,
 .formulario-nuevo-post select,
-.auth-campo input {
+.auth-campo input,
+.form-comentario input[type="text"],
+.form-comentario textarea {
     width: 100%;
     padding: 8px 12px;
     border: 2px solid var(--color-borde);
@@ -223,13 +225,16 @@ main {
 .formulario-nuevo-post input[type="text"]:focus,
 .formulario-nuevo-post textarea:focus,
 .formulario-nuevo-post select:focus,
-.auth-campo input:focus {
+.auth-campo input:focus,
+.form-comentario input[type="text"]:focus,
+.form-comentario textarea:focus {
     border-color: var(--color-primario-claro);
 }
 
 /* Botones principales azules */
 .formulario-nuevo-post button[type="submit"],
-.btn-auth {
+.btn-auth,
+.form-comentario button[type="submit"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -553,4 +558,126 @@ main {
 .formulario-nuevo-post label.btn-subir-foto:hover {
     background-color: var(--color-primario);
     color: #ffffff;
+}
+
+/* =========================================
+   7. DETALLE DE POSTEO Y COMENTARIOS
+   ========================================= */
+.detalle-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.detalle-titulo {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--color-texto);
+}
+
+.detalle-descripcion {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 12px 0 18px;
+}
+
+.detalle-imagen {
+    width: 212px;
+    height: 171px;
+    flex-shrink: 0;
+    background-color: var(--color-placeholder);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.detalle-imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Caja de likes, dislikes y comentarios */
+.detalle-reacciones {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 14px;
+    border: 1px solid var(--color-borde);
+    border-radius: 5px;
+}
+
+.btn-reaccion,
+.reaccion-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    font-family: var(--fuente-principal);
+    font-size: 13px;
+    color: var(--color-texto);
+}
+
+.btn-reaccion {
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.btn-reaccion:hover {
+    opacity: 0.7;
+}
+
+.post-categoria svg,
+.btn-reaccion svg,
+.reaccion-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.detalle-separador {
+    border: none;
+    border-top: 1px solid var(--color-borde);
+    margin: 22px auto;
+    width: 85%;
+}
+
+/* Formulario y tarjetas de comentarios */
+.form-comentario {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-comentario button[type="submit"] {
+    align-self: flex-end;
+}
+
+.tarjeta-comentario {
+    background-color: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.comentario-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.comentario-titulo {
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.comentario-meta {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+    color: var(--color-texto-suave);
+    font-size: 12px;
 }

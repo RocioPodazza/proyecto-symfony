@@ -3,10 +3,14 @@
 namespace App\Controller;
 use App\Entity\User;
 use App\Entity\Post;
+use App\Entity\Interaction;
+use App\Enum\TipoInteraccion;
 use App\Form\PostType;
+use App\Repository\InteractionRepository;
 use App\Repository\PostRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\Id;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
@@ -107,7 +111,21 @@ final class PostController extends AbstractController
     #[Route('/post/details/{id}', name: 'postDetails')]
     public function postDetails(Post $post)
     {
-        return $this->render('post/post-details.html.twig', ['post' => $post]);
+        $likes = 0;
+        $dislikes = 0;
+        $comentarios = [];
+
+        foreach ($post->getInteractions() as $interaction) {
+            if ($interaction->getType() === TipoInteraccion::LIKE) {
+                $likes++;
+            } elseif ($interaction->getType() === TipoInteraccion::DISLIKE) {
+                $dislikes++;
+            } elseif ($interaction->getType() === TipoInteraccion::COMMENT) {
+                $comentarios[] = $interaction;
+            }
+        }
+
+        return $this->render('post/post-details.html.twig', ['post' => $post, 'likes' => $likes, 'dislikes' => $dislikes, 'comentarios' => $comentarios,]);
     }
 
     #[Route('/post/buscar', name: 'post_buscar', methods: ['GET'])]
@@ -131,5 +149,62 @@ final class PostController extends AbstractController
         }
 
         return $this->json($resultados);
+    }
+
+    #[Route('/post/{id}/react/{type}', name: 'app_post_react', requirements: ['type' => 'like|dislike'], methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function react(Post $post, string $type, InteractionRepository $interactionRepository, EntityManagerInterface $entityManager): Response {
+        $user = $this->getUser();
+        $newType = TipoInteraccion::from($type);
+        $existingReaction = $interactionRepository->findUserReaction($user, $post);
+
+        if ($existingReaction) {
+            if ($existingReaction->getType() === $newType) {
+                // Si ya lo tocó, lo elimina
+                $entityManager->remove($existingReaction);
+            } else {
+                // Si tenía uno y toca el otro, cambia el tipo
+                $existingReaction->setType($newType);
+            }
+        } else {
+            // Si no había reaccionado, crea una nueva interacción
+            $interaction = new Interaction();
+            $interaction->setUser($user);
+            $interaction->setPost($post);
+            $interaction->setType($newType);
+
+            $entityManager->persist($interaction);
+        }
+
+        $entityManager->flush();
+        return $this->redirectToRoute('postDetails', ['id' => $post->getId()]);
+    }
+
+    #[Route('/post/{id}/comment', name: 'app_post_comment', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function comment(Post $post, Request $request, EntityManagerInterface $entityManager): Response {
+
+        if (!$this->isCsrfTokenValid('comment' . $post->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF inválido.');
+        }
+
+        $commentText = trim((string) $request->request->get('comment'));
+        if (empty($commentText)) {
+            $this->addFlash('error', 'El comentario no puede estar vacío.');
+            return $this->redirectToRoute('app_post_show', ['id' => $post->getId()]);
+        }
+
+        $interaction = new Interaction();
+        $interaction->setUser($this->getUser());
+        $interaction->setPost($post);
+        $interaction->setType(TipoInteraccion::COMMENT);
+        $interaction->setComment($commentText);
+
+        $entityManager->persist($interaction);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Comentario publicado.');
+
+        return $this->redirectToRoute('postDetails', ['id' => $post->getId()]);
     }
 }

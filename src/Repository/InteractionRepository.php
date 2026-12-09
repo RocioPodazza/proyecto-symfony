@@ -3,6 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\Interaction;
+use App\Entity\User;
+use App\Entity\Post;
+use App\Enum\TipoInteraccion;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -16,6 +19,21 @@ class InteractionRepository extends ServiceEntityRepository
         parent::__construct($registry, Interaction::class);
     }
 
+
+    public function findUserReaction(User $user, Post $post): ?Interaction
+    {
+        return $this->createQueryBuilder('i')
+            ->andWhere('i.user = :user')
+            ->andWhere('i.post = :post')
+            ->andWhere('i.type IN (:types)')
+            ->setParameter('user', $user)
+            ->setParameter('post', $post)
+            ->setParameter('types', [TipoInteraccion::LIKE, TipoInteraccion::DISLIKE])
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    
 //    /**
 //     * @return Interaction[] Returns an array of Interaction objects
 //     */
