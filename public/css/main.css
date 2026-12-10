@@ -406,6 +406,7 @@ main {
    6. LOGIN Y REGISTRO (AUTH)
    ========================================= */
 .auth-wrapper {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -558,6 +559,44 @@ main {
 .formulario-nuevo-post label.btn-subir-foto:hover {
     background-color: var(--color-primario);
     color: #ffffff;
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.auth-campo .password-wrapper input {
+    padding-right: 38px;
+}
+
+.btn-ojito {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #666; /* Color del SVG si usa currentColor */
+}
+
+.btn-ojito:hover {
+    color: #111;
+}
+
+.btn-ojito svg {
+    width: 20px;
+    height: 20px;
 }
 
 /* =========================================
